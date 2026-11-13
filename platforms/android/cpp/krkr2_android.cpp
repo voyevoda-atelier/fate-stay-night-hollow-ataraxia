@@ -205,6 +205,16 @@ JNIEXPORT void JNICALL Java_org_tvp_kirikiri2_KR2Activity_nativeTouchesCancel(
 #define KEYCODE_PLAY 0x7e
 #define KEYCODE_DPAD_CENTER 0x17
 #define KEYCODE_DEL 0x43
+// physical keyboard keys the games use (Ctrl = skip, Space/PageDown = next)
+#define KEYCODE_SHIFT_LEFT 0x3b
+#define KEYCODE_SHIFT_RIGHT 0x3c
+#define KEYCODE_TAB 0x3d
+#define KEYCODE_SPACE 0x3e
+#define KEYCODE_PAGE_UP 0x5c
+#define KEYCODE_PAGE_DOWN 0x5d
+#define KEYCODE_ESCAPE 0x6f
+#define KEYCODE_CTRL_LEFT 0x71
+#define KEYCODE_CTRL_RIGHT 0x72
 
 JNIEXPORT jboolean JNICALL Java_org_tvp_kirikiri2_KR2Activity_nativeKeyAction(
     JNIEnv *env, jclass cls, jint keyCode, jboolean isPress) {
@@ -239,6 +249,33 @@ JNIEXPORT jboolean JNICALL Java_org_tvp_kirikiri2_KR2Activity_nativeKeyAction(
             break;
         case KEYCODE_DEL:
             pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_BACKSPACE;
+            break;
+        case KEYCODE_CTRL_LEFT:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_LEFT_CTRL;
+            break;
+        case KEYCODE_CTRL_RIGHT:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_RIGHT_CTRL;
+            break;
+        case KEYCODE_SHIFT_LEFT:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_LEFT_SHIFT;
+            break;
+        case KEYCODE_SHIFT_RIGHT:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_RIGHT_SHIFT;
+            break;
+        case KEYCODE_SPACE:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_SPACE;
+            break;
+        case KEYCODE_ESCAPE:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_ESCAPE;
+            break;
+        case KEYCODE_TAB:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_TAB;
+            break;
+        case KEYCODE_PAGE_UP:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_PG_UP;
+            break;
+        case KEYCODE_PAGE_DOWN:
+            pKeyCode = cocos2d::EventKeyboard::KeyCode::KEY_PG_DOWN;
             break;
         default:
             return JNI_FALSE;
