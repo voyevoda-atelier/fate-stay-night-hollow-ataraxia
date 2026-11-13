@@ -78,6 +78,15 @@ android {
 
         debug {
             debuggable true
+            // Keep the debug signature and debuggable flag, but compile the
+            // native engine with optimisation: at -O0 the TJS interpreter,
+            // the software renderer and the video decoder are several times
+            // slower, which shows up as long startup and a hot phone.
+            externalNativeBuild {
+                cmake {
+                    arguments '-DCMAKE_BUILD_TYPE=RelWithDebInfo'
+                }
+            }
         }
     }
 
