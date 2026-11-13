@@ -886,7 +886,12 @@ bool CDVDVideoCodecFFmpeg::GetPicture(DVDVideoPicture *pDvdVideoPicture) {
     pix_fmt = (AVPixelFormat)m_pFrame->format;
     pDvdVideoPicture->format = CDVDCodecUtils::EFormatFromPixfmt(pix_fmt);
 
-    while(m_pCodecContext->coded_width > 0 &&
+    // Old FFmpeg builds left the frame size unset; current ones report the
+    // cropped display size. Only fall back to the coded size when the frame
+    // has none, otherwise the macroblock padding becomes visible (8 green
+    // rows under a 1080-line H.264 video).
+    while((m_pFrame->width <= 0 || m_pFrame->height <= 0) &&
+          m_pCodecContext->coded_width > 0 &&
           m_pCodecContext->coded_height > 0) {
         if(pDvdVideoPicture->format == RENDER_FMT_YUV420P) {
             int pitch = m_pFrame->linesize[0];
