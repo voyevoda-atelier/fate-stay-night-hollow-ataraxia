@@ -1,8 +1,8 @@
 <resources>
-    <string name="app_name">KrKr2</string>
+    <string name="app_name">Fate/stay night</string>
 
     <string name="ok">OK</string>
     <string name="cancel">Cancel</string>
-    <string name="request_storage_permission">app need storage permission</string>
-    <string name="request_storage_permission_title">request permission</string>
+    <string name="request_storage_permission">To read the game from the FateStayNight folder on shared storage, allow access to all files on the next screen.</string>
+    <string name="request_storage_permission_title">Storage access</string>
 </resources>

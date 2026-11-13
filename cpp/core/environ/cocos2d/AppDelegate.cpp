@@ -1,4 +1,8 @@
 #include "TVPLog.h"
+#include <cstdio>
+#include <cstdlib>
+#include <string>
+#include <vector>
 #include "AppDelegate.h"
 
 #include "MainScene.h"
@@ -130,7 +134,37 @@ bool TVPAppDelegate::applicationDidFinishLaunching() {
                 TVPMainScene::GetInstance()->startupFrom(target);
             } else {
 #else
-            if(!TVPCheckStartupArg()) {
+            const bool startupHandled = TVPCheckStartupArg();
+            // Dedicated-game build: start the game directly instead of
+            // showing the file selector when it is found in one of two
+            // places. First the app's own storage, <app files dir>/game/,
+            // which needs no storage permission. Then a fixed folder on
+            // shared storage, FateStayNight/, which is easy to copy to
+            // over USB but needs the all-files permission.
+            std::vector<std::string> gameCandidates;
+            for(const std::string &root : TVPGetAppStoragePath())
+                gameCandidates.push_back(root + "/game/data.xp3");
+            {
+                const char *shared = getenv("EXTERNAL_STORAGE");
+                gameCandidates.push_back(
+                    std::string(shared && *shared ? shared
+                                                  : "/storage/emulated/0") +
+                    "/FateStayNight/data.xp3");
+            }
+            std::string bundledGame;
+            for(const std::string &candidate : gameCandidates) {
+                // open() rather than a metadata check: a file this app
+                // may list but not read must not be picked.
+                if(FILE *probe = fopen(candidate.c_str(), "rb")) {
+                    fclose(probe);
+                    bundledGame = candidate;
+                    break;
+                }
+            }
+            if(!bundledGame.empty() &&
+               TVPMainScene::GetInstance()->startupFrom(bundledGame)) {
+                G_CoreLog.info("Direct game startup: {}", bundledGame);
+            } else if(!startupHandled) {
 #endif
 #if KRKR2_USE_COCOS_UI
                 TVPMainScene::GetInstance()->pushUIForm(

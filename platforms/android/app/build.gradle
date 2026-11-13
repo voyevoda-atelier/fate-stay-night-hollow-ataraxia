@@ -17,7 +17,7 @@ android {
     namespace 'org.github.krkr2'
 
     defaultConfig {
-        applicationId 'org.github.krkr2'
+        applicationId 'org.github.krkr2.fsn'
         minSdkVersion PROP_MIN_SDK_VERSION
         targetSdkVersion PROP_TARGET_SDK_VERSION
 

@@ -9,6 +9,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
 import android.view.WindowManager
+import java.io.File
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -37,7 +38,9 @@ class MainActivity : KR2Activity() {
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         window.attributes = lp
 
-        if (!checkStoragePermission()) {
+        // The all-files permission is only needed to browse shared storage.
+        // A game placed in the app's own folder is read without it.
+        if (!hasBundledGame() && !checkStoragePermission()) {
             requestStoragePermission()
         }
 
@@ -47,6 +50,16 @@ class MainActivity : KR2Activity() {
     {
         super.onDestroy()
     }
+
+    private fun restartApp() {
+        val intent = packageManager.getLaunchIntentForPackage(packageName) ?: return
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        startActivity(intent)
+        Runtime.getRuntime().exit(0)
+    }
+
+    private fun hasBundledGame(): Boolean =
+        getExternalFilesDirs(null).any { it != null && File(it, "game/data.xp3").isFile }
 
     private fun checkStoragePermission(): Boolean {
         // 检查 MANAGE_EXTERNAL_STORAGE 权限
@@ -74,6 +87,11 @@ class MainActivity : KR2Activity() {
             ActivityResultContracts.StartActivityForResult()
         ) { result ->
             r = result.resultCode == 1 && checkStoragePermission()
+            // The engine has already looked for the game once, without the
+            // permission. Start over so it can find it on shared storage.
+            if (checkStoragePermission()) {
+                restartApp()
+            }
         }
 
         MaterialAlertDialogBuilder(this)
