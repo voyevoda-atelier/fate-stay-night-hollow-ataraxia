@@ -36,6 +36,9 @@ class MainActivity : KR2Activity() {
         val lp = window.attributes
         lp.layoutInDisplayCutoutMode =
             WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        // The engine draws 30 frames per second; do not ask a 120 Hz panel to
+        // refresh four times per frame.
+        lp.preferredRefreshRate = 60f
         window.attributes = lp
 
         // The all-files permission is only needed to browse shared storage.
