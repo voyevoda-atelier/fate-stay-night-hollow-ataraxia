@@ -1,4 +1,5 @@
 #include "FontImpl.h"
+#include "FontSystem.h"
 #include <ft2build.h>
 #include FT_TRUETYPE_IDS_H
 #include FT_SFNT_NAMES_H
@@ -21,6 +22,7 @@
 #include "BinaryStream.h"
 
 tTJSHashTable<ttstr, TVPFontNamePathInfo, tTVPttstrHash> TVPFontNames;
+extern FontSystem *TVPFontSystem; // null until the first layer is created
 static ttstr TVPResolvedDefaultFontName;
 const ttstr &TVPGetDefaultFontName() { return TVPResolvedDefaultFontName; }
 void TVPGetAllFontList(std::vector<ttstr> &list) {
@@ -114,9 +116,15 @@ static int TVPInternalEnumFonts(
                 }
                 TVPFontNamePathInfo info;
                 info.Path = FontPath;
-                info.Index = j;
+                // face index inside the file, not the name-record index: with
+                // the latter, a collection's faces registered under their
+                // localized names (e.g. the three faces of msgothic.ttc)
+                // could not be opened and fell back to the default font.
+                info.Index = i;
                 info.Getter = getter;
                 TVPFontNames.Add(fontname, info);
+                if(TVPFontSystem)
+                    TVPFontSystem->NotifyFontAdded(fontname);
                 addCount = 1;
             }
             /*if (!addCount)*/ {
@@ -126,6 +134,8 @@ static int TVPInternalEnumFonts(
                 info.Index = i;
                 info.Getter = getter;
                 TVPFontNames.Add(fontname, info);
+                if(TVPFontSystem)
+                    TVPFontSystem->NotifyFontAdded(fontname);
             }
             ++faceCount;
         }

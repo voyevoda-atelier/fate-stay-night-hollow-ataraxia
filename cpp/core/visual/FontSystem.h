@@ -46,6 +46,13 @@ class FontSystem {
 
 public:
     FontSystem();
+
+    // Makes a font registered after start-up (Font.addFont / System.addFont)
+    // visible to GetBeingFont's existence check. The list of existing fonts is
+    // otherwise built only once, so a face shipped by the game and requested
+    // by its plain name was treated as missing and replaced by the default
+    // font.
+    void NotifyFontAdded(const ttstr &name) { AddFont(name); }
     ttstr GetBeingFont(ttstr fonts);
     [[nodiscard]] const tTVPFont &GetDefaultFont() const { return DefaultFont; }
 };
