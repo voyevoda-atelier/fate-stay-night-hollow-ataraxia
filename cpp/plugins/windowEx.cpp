@@ -20,6 +20,7 @@ typedef unsigned long ULONG_PTR;
 #include "GraphicsLoaderIntf.h"
 #include "EventIntf.h"
 #include "WindowImpl.h"
+#include "TVPScreen.h"
 
 #define NCB_MODULE_NAME TJS_W("windowEx.dll")
 #ifndef _WIN32
@@ -1427,14 +1428,50 @@ struct System {
         return TJS_S_OK;
     }
 
+    static tTJSVariant makeRectDictionary(tjs_int x, tjs_int y, tjs_int w,
+                                          tjs_int h) {
+        ncbDictionaryAccessor rect;
+        rect.SetValue(TJS_W("x"), x);
+        rect.SetValue(TJS_W("y"), y);
+        rect.SetValue(TJS_W("w"), w);
+        rect.SetValue(TJS_W("h"), h);
+        auto *dis = rect.GetDispatch();
+        return { dis, dis };
+    }
+
+    // The engine drives a single display. Scripts written for the Windows
+    // plugin dereference the returned dictionary without checking it, so
+    // an empty result makes them fail; describe that one display instead.
     static tjs_error getMonitorInfo(tTJSVariant *result, tjs_int numparams,
                                     tTJSVariant **param,
                                     iTJSDispatch2 *objthis) {
+        if(result) {
+            const tjs_int x = tTVPScreen::GetDesktopLeft();
+            const tjs_int y = tTVPScreen::GetDesktopTop();
+            const tjs_int w = tTVPScreen::GetDesktopWidth();
+            const tjs_int h = tTVPScreen::GetDesktopHeight();
+            ncbDictionaryAccessor info;
+            info.SetValue(TJS_W("name"), ttstr(TJS_W("DISPLAY")));
+            info.SetValue(TJS_W("primary"), (tjs_int)1);
+            info.SetValue(TJS_W("monitor"), makeRectDictionary(x, y, w, h));
+            info.SetValue(TJS_W("work"), makeRectDictionary(x, y, w, h));
+            auto *dis = info.GetDispatch();
+            result->SetObject(dis, dis);
+        }
         return TJS_S_OK;
     }
 
+    // No pointer position is tracked here; report the origin rather than
+    // nothing, for the same reason as above.
     static tjs_error getCursorPos(tTJSVariant *r, tjs_int n, tTJSVariant **p,
                                   iTJSDispatch2 *obj) {
+        if(r) {
+            ncbDictionaryAccessor pos;
+            pos.SetValue(TJS_W("x"), (tjs_int)0);
+            pos.SetValue(TJS_W("y"), (tjs_int)0);
+            auto *dis = pos.GetDispatch();
+            r->SetObject(dis, dis);
+        }
         return TJS_S_OK;
     }
 

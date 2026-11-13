@@ -1734,6 +1734,21 @@ TJS_END_NATIVE_PROP_SETTER
 }
 TJS_END_NATIVE_PROP_DECL(fullScreen)
 //----------------------------------------------------------------------
+// Kirikiri Z property. This engine has no separate "maximized" window
+// state (the game surface always fills its host window), so it reads as
+// false and assignments are accepted and ignored. Scripts written for
+// Kirikiri Z read it unconditionally.
+TJS_BEGIN_NATIVE_PROP_DECL(maximized){ TJS_BEGIN_NATIVE_PROP_GETTER{
+    *result = (tjs_int)0;
+return TJS_S_OK;
+}
+TJS_END_NATIVE_PROP_GETTER
+
+TJS_BEGIN_NATIVE_PROP_SETTER { return TJS_S_OK; }
+TJS_END_NATIVE_PROP_SETTER
+}
+TJS_END_NATIVE_PROP_DECL(maximized)
+//----------------------------------------------------------------------
 TJS_BEGIN_NATIVE_PROP_DECL(mainWindow) /* static */
 { TJS_BEGIN_NATIVE_PROP_GETTER{
     if(TVPMainWindow){ iTJSDispatch2 *dsp = TVPMainWindow->GetOwnerNoAddRef();

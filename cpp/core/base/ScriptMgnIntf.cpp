@@ -450,8 +450,10 @@ void TVPInitScriptEngine() {
     // create script engine object
     TVPScriptEngine = new tTJS();
 
-    // add kirikiriz
-    //	TVPScriptEngine->SetPPValue( TJS_W("kirikiriz"), 1 );
+    // Declare the engine as Kirikiri Z to scripts. This code base derives
+    // from Kirikiri Z, and the Ultimate Edition patch only enables its HD
+    // mode (which needs no base-game images) when this flag is set.
+    TVPScriptEngine->SetPPValue(TJS_W("kirikiriz"), 1);
 
     // set TJSGetRandomBits128
     TJSGetRandomBits128 = TVPGetRandomBits128;
