@@ -59,6 +59,10 @@ private:
     friend class TVPMainScene;
 
     int _LastMouseX = 0, _LastMouseY = 0;
+    // touch screens: when the last contact happened, and whether the pointer
+    // currently in use is a finger rather than a real mouse
+    bool _pointerIsTouch = false;
+    std::uint32_t _lastTouchTick = 0;
     int _touchBeginTick = 0;
     krkr::input::TouchButton touchButton;
     static tTVPMouseButton MouseButtonForKey(std::uint32_t key);
@@ -149,10 +153,7 @@ public:
 
     void SetDefaultMouseCursor() override {}
 
-    void GetCursorPos(tjs_int &x, tjs_int &y) override {
-        x = _LastMouseX;
-        y = _LastMouseY;
-    }
+    void GetCursorPos(tjs_int &x, tjs_int &y) override;
 
     void SetCursorPos(tjs_int x, tjs_int y) override;
 

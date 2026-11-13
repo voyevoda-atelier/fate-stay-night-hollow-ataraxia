@@ -159,6 +159,8 @@ bool TVPWindowLayer::onTouchBegan(cocos2d::Touch *touch,
     if(std::find(_touches.begin(), _touches.end(), touch) != _touches.end())
         return true;
     _touches.push_back(touch);
+    _pointerIsTouch = true;
+    _lastTouchTick = TVPGetRoughTickCount32();
     touchButton.selectForContacts(_touches.size());
     switch(_touches.size()) {
         case 1:
@@ -229,6 +231,7 @@ void TVPWindowLayer::onTouchEnded(cocos2d::Touch *touch,
     auto touchIter = std::find(_touches.begin(), _touches.end(), touch);
     if(touchIter == _touches.end())
         return; // Ignore a late release/cancel from a discarded gesture.
+    _lastTouchTick = TVPGetRoughTickCount32();
 
     const auto button = touchButton.value();
     if(_touches.size() == 1) {
@@ -253,6 +256,15 @@ void TVPWindowLayer::onTouchEnded(cocos2d::Touch *touch,
             TVPPostInputEvent(new tTVPOnMouseUpInputEvent(
                 tjsNativeInstance, _LastMouseX, _LastMouseY,
                 MouseButtonForKey(button), TVPGetCurrentShiftKeyState()));
+            if(!_virutalMouseMode) {
+                // A finger leaves no cursor behind. Without this the layer
+                // under the last tap stays hovered and its hint (tooltip)
+                // remains on screen until the next touch.
+                TVPPostInputEvent(
+                    new tTVPOnMouseOutOfWindowInputEvent(tjsNativeInstance));
+                TVPPostInputEvent(
+                    new tTVPOnMouseLeaveInputEvent(tjsNativeInstance));
+            }
         }
     }
     _touches.erase(touchIter);
@@ -307,6 +319,7 @@ void TVPWindowLayer::onMouseUp(const cocos2d::Vec2 &pt,
 }
 
 void TVPWindowLayer::onMouseMove(const cocos2d::Vec2 &pt) {
+    _pointerIsTouch = false; // a real mouse is hovering
     const auto position =
         krkr::cocosinput::layerPosition(*PrimaryLayerArea, pt);
     _LastMouseX = position.x;
@@ -392,6 +405,21 @@ void TVPWindowLayer::TickBeat() {
     if(UseMouseKey && _currentWindowLayer == this &&
        TVPMainScene::AcceptsGameInput())
         GenerateMouseEvent(false, false, false, false);
+}
+
+void TVPWindowLayer::GetCursorPos(tjs_int &x, tjs_int &y) {
+    // On a touch screen nothing points at the window once the finger is gone.
+    // Scripts that poll the cursor position later (hint timers, hover checks)
+    // would otherwise keep treating the last tap, or a spot the game moved
+    // its invisible cursor to, as a hovering mouse and leave tooltips up.
+    if(_pointerIsTouch && !_virutalMouseMode && _touches.empty() &&
+       TVPGetRoughTickCount32() - _lastTouchTick > 300) {
+        x = -1;
+        y = -1;
+        return;
+    }
+    x = _LastMouseX;
+    y = _LastMouseY;
 }
 
 void TVPWindowLayer::SetCursorPos(tjs_int x, tjs_int y) {
