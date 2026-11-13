@@ -2,6 +2,7 @@
 #include "cocos2d/MainScene.h"
 #include "ui/UIButton.h"
 #include "ui/UIListView.h"
+#include "base/CCDirector.h"
 #include "ui/UIText.h"
 #include "MenuItemIntf.h"
 #include "ui/UIHelper.h"
@@ -36,6 +37,25 @@ void TVPInGameMenuForm::bindBodyController(const Node *allNodes) {
     }
 }
 
+// Windows menu captions mark keyboard accelerators with '&' ("&File",
+// "Save && Quit"). A touch UI has no accelerators, so drop the marker.
+static std::string stripAccelerator(const ttstr &caption) {
+    const std::string in = caption.AsStdString();
+    std::string out;
+    out.reserve(in.size());
+    for(size_t i = 0; i < in.size(); ++i) {
+        if(in[i] == '&') {
+            if(i + 1 < in.size() && in[i + 1] == '&') {
+                out += '&';
+                ++i;
+            }
+            continue;
+        }
+        out += in[i];
+    }
+    return out;
+}
+
 void TVPInGameMenuForm::initMenu(const std::string &title,
                                  tTJSNI_MenuItem *item) {
     _list->removeAllItems();
@@ -43,7 +63,7 @@ void TVPInGameMenuForm::initMenu(const std::string &title,
         if(title.empty()) {
             ttstr caption;
             item->GetCaption(caption);
-            _title->setTitleText(caption.AsStdString());
+            _title->setTitleText(stripAccelerator(caption));
         } else {
             _title->setTitleText(title);
         }
@@ -60,7 +80,7 @@ void TVPInGameMenuForm::initMenu(const std::string &title,
         if(caption.IsEmpty() || caption == TJS_W("+"))
             continue;
         _list->pushBackCustomItem(
-            createMenuItem(idx, subitem, caption.AsStdString()));
+            createMenuItem(idx, subitem, stripAccelerator(caption)));
         if(caption != seperator)
             ++idx;
     }
@@ -70,7 +90,13 @@ cocos2d::ui::Widget *
 TVPInGameMenuForm::createMenuItem(int idx, tTJSNI_MenuItem *item,
                                   const std::string &caption) {
     iPreferenceItem *ret = nullptr;
-    const cocos2d::Size &size = _list->getContentSize();
+    cocos2d::Size size = _list->getContentSize();
+    // Row height and font size are derived from the row width, which makes
+    // them huge on a landscape screen: lay rows out as if on a portrait one.
+    const cocos2d::Size screen =
+        cocos2d::Director::getInstance()->getVisibleSize();
+    if(screen.width > screen.height)
+        size.width *= 0.5f * screen.height / screen.width;
     if(!item->GetChildren().empty()) {
         ret = CreatePreferenceItem<tPreferenceItemSubDir>(idx, size, caption);
         ret->addClickEventListener([=](Ref *) {
