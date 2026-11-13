@@ -645,6 +645,26 @@ TJS_END_NATIVE_PROP_SETTER
 }
 TJS_END_NATIVE_PROP_DECL(visible)
 //----------------------------------------------------------------------
+// Kirikiri Z scripts (e.g. the Ultimate Edition's patch_movie.tjs) read
+// video.window to reach the window the overlay belongs to.
+TJS_BEGIN_NATIVE_PROP_DECL(window){ TJS_BEGIN_NATIVE_PROP_GETTER{
+    TJS_GET_NATIVE_INSTANCE(/*var. name*/ _this,
+                            /*var. type*/ tTJSNI_VideoOverlay);
+tTJSNI_Window *win = _this->GetWindow();
+if(!win) {
+    *result = tTJSVariant((iTJSDispatch2 *)nullptr);
+} else {
+    iTJSDispatch2 *dsp = win->GetOwnerNoAddRef();
+    *result = tTJSVariant(dsp, dsp);
+}
+return TJS_S_OK;
+}
+TJS_END_NATIVE_PROP_GETTER
+
+TJS_DENY_NATIVE_PROP_SETTER
+}
+TJS_END_NATIVE_PROP_DECL(window)
+//----------------------------------------------------------------------
 // Start: Add:		T.Imoto
 //----------------------------------------------------------------------
 TJS_BEGIN_NATIVE_PROP_DECL(loop){ TJS_BEGIN_NATIVE_PROP_GETTER{

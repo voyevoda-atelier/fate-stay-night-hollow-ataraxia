@@ -42,6 +42,9 @@ public:
                         iTJSDispatch2 *tjs_obj) override;
     void Invalidate() override;
 
+    // owner window, exposed to scripts as the read-only "window" property
+    [[nodiscard]] tTJSNI_Window *GetWindow() const { return Window; }
+
 protected:
     iTJSDispatch2 *Owner;
     bool CanDeliverEvents;

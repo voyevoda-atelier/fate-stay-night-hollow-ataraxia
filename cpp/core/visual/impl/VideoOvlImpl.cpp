@@ -240,6 +240,11 @@ void tTJSNI_VideoOverlay::Open(const ttstr &_name) {
     // set Status
     ClearWndProcMessages();
     SetStatus(ssStop);
+    // Media Foundation reports "ready" asynchronously once the media is
+    // opened, and Kirikiri Z scripts wait for it before starting playback.
+    // The ffmpeg player opens synchronously, so emulate that notification.
+    if(Mode == vomMFEVR)
+        SetStatusAsync(ssReady);
     CachedPlayingFile = _name;
     CachedOverlayMode = Mode;
     if(Loop)
@@ -311,8 +316,13 @@ void tTJSNI_VideoOverlay::Play() {
     if(VideoOverlay) {
         VideoOverlay->Play();
         ClearWndProcMessages();
+        // In vomMFEVR mode the status used to be left to WM_STATE_CHANGE,
+        // which the ffmpeg player never posts: report it asynchronously, as
+        // Media Foundation would.
         if(Mode != vomMFEVR)
             SetStatus(ssPlay);
+        else
+            SetStatusAsync(ssPlay);
     }
 }
 //---------------------------------------------------------------------------
@@ -323,6 +333,8 @@ void tTJSNI_VideoOverlay::Stop() {
         ClearWndProcMessages();
         if(Mode != vomMFEVR)
             SetStatus(ssStop);
+        else
+            SetStatusAsync(ssStop);
     }
 }
 //---------------------------------------------------------------------------
@@ -333,6 +345,8 @@ void tTJSNI_VideoOverlay::Pause() {
         //		ClearWndProcMessages();
         if(Mode != vomMFEVR)
             SetStatus(ssPause);
+        else
+            SetStatusAsync(ssPause);
     }
 }
 void tTJSNI_VideoOverlay::Rewind() {
