@@ -93,17 +93,27 @@ public:
         return static_cast<tjs_char>(FT_Get_First_Char(FTFace, &gindex));
     }
 
+    // Ascender used to place the baseline. Fonts with very tall line metrics
+    // (Noto Sans CJK, the usual fallback, reports 1.16 em) would push text
+    // far below where a layout designed for em-box fonts such as MS Gothic
+    // (0.86 em) expects it, clipping it in fixed-height fields. Cap it at the
+    // top of the ideographic em box.
+    [[nodiscard]] tjs_int EffectiveAscender() const {
+        const tjs_int upe = FTFace->units_per_EM;
+        const tjs_int cap = upe * 88 / 100;
+        return FTFace->ascender > cap ? cap : FTFace->ascender;
+    }
     [[nodiscard]] tjs_int GetAscent() const {
         tjs_int ppem = FTFace->size->metrics.y_ppem;
         tjs_int upe = FTFace->units_per_EM;
-        return FTFace->ascender * ppem / upe;
+        return EffectiveAscender() * ppem / upe;
     }
     void GetUnderline(tjs_int &pos, tjs_int &thickness) const {
         tjs_int ppem = FTFace->size->metrics.y_ppem;
         tjs_int upe = FTFace->units_per_EM;
         tjs_int liney = 0; // 下線の位置
         tjs_int height = FT_PosToInt(FTFace->size->metrics.height);
-        liney = ((FTFace->ascender - FTFace->underline_position) * ppem) / upe;
+        liney = ((EffectiveAscender() - FTFace->underline_position) * ppem) / upe;
         thickness = (FTFace->underline_thickness * ppem) / upe;
         if(thickness < 1)
             thickness = 1;
@@ -118,7 +128,7 @@ public:
         thickness = FTFace->underline_thickness * ppem / upe;
         if(thickness < 1)
             thickness = 1;
-        pos = FTFace->ascender * 7 * ppem / (10 * upe);
+        pos = EffectiveAscender() * 7 * ppem / (10 * upe);
     }
     tTVPCharacterData *GetGlyphFromCharcode(tjs_char code);
     bool GetGlyphRectFromCharcode(struct tTVPRect &rt, tjs_char code,
