@@ -56,7 +56,21 @@ namespace Csd {
         float w() const { return size.width; }
         float h() const { return size.height; }
 
-        float relW(float ratio) const { return size.width * ratio; }
+        /**
+         * When > 0, everything derived from the width (font sizes, row
+         * heights, icon sizes, margins) uses this reference width instead of
+         * the real one. A row can then span a wide landscape screen, with its
+         * right-aligned controls at the real edge, without its content growing
+         * with the screen. Positions that use w() are unaffected. 0 = off.
+         */
+        static inline float refWidthCap = 0.f;
+        float refW() const {
+            return (refWidthCap > 0.f && size.width > refWidthCap)
+                ? refWidthCap
+                : size.width;
+        }
+
+        float relW(float ratio) const { return refW() * ratio; }
         float relH(float ratio) const { return size.height * ratio; }
 
         /** designX / canvasW → 相对当前节点宽度 */

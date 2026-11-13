@@ -8,6 +8,7 @@
 #include "ui/UIHelper.h"
 #include "tjsGlobalStringMap.h"
 #include "csd/CsdUIFactory.h"
+#include "csd/CsdUILayout.h"
 
 using namespace cocos2d;
 using namespace cocos2d::ui;
@@ -69,6 +70,21 @@ void TVPInGameMenuForm::initMenu(const std::string &title,
         }
     }
 
+    // Row height and font size are derived from the row width, which makes
+    // them huge on a landscape screen (four entries per screen). Keep rows at
+    // full width, but size their content as if on a portrait screen.
+    struct RefWidthCapGuard {
+        explicit RefWidthCapGuard(float cap) { Csd::LayoutCtx::refWidthCap = cap; }
+        ~RefWidthCapGuard() { Csd::LayoutCtx::refWidthCap = 0.f; }
+    };
+    const cocos2d::Size screen =
+        cocos2d::Director::getInstance()->getVisibleSize();
+    RefWidthCapGuard refWidthCapGuard(
+        screen.width > screen.height
+            ? _list->getContentSize().width * 0.5f * screen.height /
+                  screen.width
+            : 0.f);
+
     int count = item->GetChildren().size();
     int idx = 0;
     ttstr seperator = TJS::TJSMapGlobalStringMap(TJS_W("-"));
@@ -90,13 +106,7 @@ cocos2d::ui::Widget *
 TVPInGameMenuForm::createMenuItem(int idx, tTJSNI_MenuItem *item,
                                   const std::string &caption) {
     iPreferenceItem *ret = nullptr;
-    cocos2d::Size size = _list->getContentSize();
-    // Row height and font size are derived from the row width, which makes
-    // them huge on a landscape screen: lay rows out as if on a portrait one.
-    const cocos2d::Size screen =
-        cocos2d::Director::getInstance()->getVisibleSize();
-    if(screen.width > screen.height)
-        size.width *= 0.5f * screen.height / screen.width;
+    const cocos2d::Size &size = _list->getContentSize();
     if(!item->GetChildren().empty()) {
         ret = CreatePreferenceItem<tPreferenceItemSubDir>(idx, size, caption);
         ret->addClickEventListener([=](Ref *) {
