@@ -31,23 +31,28 @@ inline bool icomp(const std::wstring &x, const std::wstring &y) {
         std::equal(x.begin(), x.end(), y.begin(), equal_wchar_ignorecase());
 }
 
+// Position of the first / last character of str that is NOT in r, or -1.
+// (Both used to test the opposite condition, returning the first / last
+// character that IS in r, which made Trim() keep only what lies between the
+// first and last space: "MS UI Gothic" became " UI ", so every font face whose
+// name contains a space was reported missing and replaced by the default
+// font.)
 static int ttstr_find_first_not_of(const ttstr &str, const ttstr &r) {
-    const tjs_char *const pend = str.c_str() + str.length();
-    for(const tjs_char *p = str.c_str(); p < pend; ++p) {
-        if(r.IndexOf(*p) != -1) {
-            return p - str.c_str();
-        }
+    const tjs_char *const pbegin = str.c_str();
+    const tjs_char *const pend = pbegin + str.length();
+    for(const tjs_char *p = pbegin; p < pend; ++p) {
+        if(r.IndexOf(*p) == -1)
+            return p - pbegin;
     }
     return -1;
 }
 
 static int ttstr_find_last_not_of(const ttstr &str, const ttstr &r) {
-    const tjs_char *pbegin = str.c_str();
-    for(const tjs_char *p = str.c_str() + str.length();; --p) {
-        if(r.IndexOf(*p) != -1)
-            return (p - str.c_str()); // found a match
-        else if(p == pbegin)
-            break; // at beginning, no more chance for match
+    const tjs_char *const pbegin = str.c_str();
+    for(const tjs_char *p = pbegin + str.length(); p > pbegin;) {
+        --p;
+        if(r.IndexOf(*p) == -1)
+            return p - pbegin;
     }
     return -1;
 }
