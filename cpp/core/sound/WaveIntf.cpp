@@ -19,6 +19,7 @@
 #include "WaveLoopManager.h"
 #include "tjsDictionary.h"
 #include "VorbisWaveDecoder.h"
+#include "Atrac9WaveDecoder.h"
 #include "FFWaveDecoder.h"
 
 //---------------------------------------------------------------------------
@@ -715,6 +716,7 @@ struct tTVPWaveDecoderManager {
     VorbisWaveDecoderCreator vorbisWaveDecoderCreator;
     FFWaveDecoderCreator ffWaveDecoderCreator;
     OpusWaveDecoderCreator opusWaveDecoderCreator;
+    Atrac9WaveDecoderCreator atrac9WaveDecoderCreator;
 
     tTVPWaveDecoderManager() {
         TVPWaveDecoderManagerAvail = true;
@@ -722,6 +724,9 @@ struct tTVPWaveDecoderManager {
         TVPRegisterWaveDecoderCreator(&opusWaveDecoderCreator);
         TVPRegisterWaveDecoderCreator(&RIFFWaveDecoderCreator);
         TVPRegisterWaveDecoderCreator(&vorbisWaveDecoderCreator);
+        // tried first (the list is walked backwards); it only looks at
+        // .at9 / .wav names and gives up at once on anything else
+        TVPRegisterWaveDecoderCreator(&atrac9WaveDecoderCreator);
     }
 
     ~tTVPWaveDecoderManager() { TVPWaveDecoderManagerAvail = false; }

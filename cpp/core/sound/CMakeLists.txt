@@ -1,8 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
-project(core_sound_module LANGUAGES CXX)
+project(core_sound_module LANGUAGES C CXX)
 
 set(SOUND_PATH ${CMAKE_CURRENT_LIST_DIR})
 set(SOUND_SOURCE_FILES
+    ${SOUND_PATH}/Atrac9WaveDecoder.cpp
     ${SOUND_PATH}/CDDAIntf.cpp
     ${SOUND_PATH}/FFWaveDecoder.cpp
     ${SOUND_PATH}/MathAlgorithms.cpp
@@ -38,6 +39,10 @@ if(ANDROID)
     find_package(oboe CONFIG REQUIRED)
     list(APPEND SOUND_SOURCE_FILES ${SOUND_PATH}/win32/WaveMixerMiniaudio.cpp)
 endif()
+
+# LibAtrac9 (MIT), vendored unmodified: ATRAC9 decoding for Atrac9WaveDecoder.
+file(GLOB LIBATRAC9_SOURCE_FILES ${SOUND_PATH}/libatrac9/*.c)
+list(APPEND SOUND_SOURCE_FILES ${LIBATRAC9_SOURCE_FILES})
 
 add_library(${PROJECT_NAME} STATIC ${SOUND_SOURCE_FILES})
 target_include_directories(${PROJECT_NAME} PUBLIC ${SOUND_HEADERS_DIR})
