@@ -13,6 +13,7 @@ target_sources(${PROJECT_NAME} PRIVATE
     csvParser.cpp
     layerExMovie.cpp
     layerExBTOA.cpp
+    layerExImage.cpp
     varfile.cpp
     saveStruct.cpp
     getabout.cpp
