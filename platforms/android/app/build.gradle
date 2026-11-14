@@ -16,6 +16,25 @@ android {
     compileSdk PROP_COMPILE_SDK_VERSION.toInteger()
     namespace 'org.github.krkr2'
 
+    // One native engine, one launcher app per game. Each flavour only changes
+    // the application id (so the games install side by side), the label and
+    // the icon; the native code picks the game's data folder from the id.
+    flavorDimensions 'game'
+    productFlavors {
+        fsn {
+            dimension 'game'
+            applicationId 'org.github.krkr2.fsn'
+        }
+        mahoyo {
+            dimension 'game'
+            applicationId 'org.github.krkr2.mahoyo'
+        }
+        fha {
+            dimension 'game'
+            applicationId 'org.github.krkr2.fha'
+        }
+    }
+
     defaultConfig {
         applicationId 'org.github.krkr2.fsn'
         minSdkVersion PROP_MIN_SDK_VERSION
@@ -97,6 +116,12 @@ android {
             res.srcDirs = ['res']
             assets.srcDirs = ['../../../assets']
         }
+        mahoyo {
+            res.srcDirs = ['res-mahoyo']
+        }
+        fha {
+            res.srcDirs = ['res-fha']
+        }
 
     }
 
@@ -130,7 +155,7 @@ android {
         variant.outputs.configureEach {
             def ver = defaultConfig.versionName
             def abi = filters.find { it.filterType == "ABI" }?.identifier ?: "all"
-            outputFileName = "${rootProject.name}-$ver-${abi}.apk"
+            outputFileName = "${rootProject.name}-${variant.flavorName}-$ver-${abi}.apk"
         }
     }
 }

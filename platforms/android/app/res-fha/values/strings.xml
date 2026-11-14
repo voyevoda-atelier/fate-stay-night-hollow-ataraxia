@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fate/hollow ataraxia</string>
+    <string name="request_storage_permission">To read the game from the FateHollowAtaraxia folder on shared storage, allow access to all files on the next screen.</string>
+</resources>

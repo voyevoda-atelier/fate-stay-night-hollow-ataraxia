@@ -25,6 +25,30 @@
 #include "launch/DesktopLaunch.h"
 #endif
 
+// Shared-storage folder of the game this build is dedicated to. It is chosen
+// from the Android package name (the process name), so that one native
+// library serves every game flavour of the app.
+[[maybe_unused]] static std::string DedicatedGameFolder() {
+    std::string package;
+    if(FILE *f = fopen("/proc/self/cmdline", "rb")) {
+        char buf[256];
+        const size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+        fclose(f);
+        buf[n] = 0;
+        package = buf; // NUL-terminated: the process name
+    }
+    const auto endsWith = [&package](const std::string &suffix) {
+        return package.size() >= suffix.size() &&
+            package.compare(package.size() - suffix.size(), suffix.size(),
+                            suffix) == 0;
+    };
+    if(endsWith(".mahoyo"))
+        return "Mahoyo";
+    if(endsWith(".fha"))
+        return "FateHollowAtaraxia";
+    return "FateStayNight";
+}
+
 static cocos2d::Size designResolutionSize(960, 640);
 
 extern std::thread::id TVPMainThreadID;
@@ -139,7 +163,7 @@ bool TVPAppDelegate::applicationDidFinishLaunching() {
             // showing the file selector when it is found in one of two
             // places. First the app's own storage, <app files dir>/game/,
             // which needs no storage permission. Then a fixed folder on
-            // shared storage, FateStayNight/, which is easy to copy to
+            // shared storage (see DedicatedGameFolder), easy to copy to
             // over USB but needs the all-files permission.
             std::vector<std::string> gameCandidates;
             for(const std::string &root : TVPGetAppStoragePath())
@@ -149,7 +173,7 @@ bool TVPAppDelegate::applicationDidFinishLaunching() {
                 gameCandidates.push_back(
                     std::string(shared && *shared ? shared
                                                   : "/storage/emulated/0") +
-                    "/FateStayNight/data.xp3");
+                    "/" + DedicatedGameFolder() + "/data.xp3");
             }
             std::string bundledGame;
             for(const std::string &candidate : gameCandidates) {
