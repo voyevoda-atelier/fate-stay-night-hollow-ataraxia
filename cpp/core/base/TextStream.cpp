@@ -19,6 +19,57 @@
 
 static std::string G_DefaultReadEncoding = "UTF-8";
 
+// Built-in double-byte tables (utils/encoding). They are what makes
+// Shift-JIS and GBK scripts readable where the platform iconv only knows
+// Unicode and ASCII, which is the case on Android (bionic).
+extern "C" {
+int sjis_mbtowc(unsigned short *wc, const unsigned char *s);
+int gbk_mbtowc(unsigned short *wc, const unsigned char *s);
+}
+
+namespace {
+    using tTableDecoder = int (*)(unsigned short *, const unsigned char *);
+
+    // Decodes "raw" with one of the tables above. A byte sequence the table
+    // does not know stops the decoding when "strict" is set (the caller then
+    // tries something else) and becomes U+FFFD otherwise.
+    bool DecodeWithTable(const std::vector<std::uint8_t> &raw,
+                         tTableDecoder decode, bool strict,
+                         std::u16string &out) {
+        out.clear();
+        out.reserve(raw.size());
+        const std::uint8_t *p = raw.data();
+        const std::uint8_t *const end = p + raw.size();
+        while(p < end) {
+            if(*p < 0x80) { // both tables are ASCII-transparent here
+                out.push_back(static_cast<char16_t>(*p++));
+                continue;
+            }
+            // the decoders read two bytes without knowing where the data ends
+            const unsigned char pair[2] = {
+                p[0], p + 1 < end ? p[1] : static_cast<unsigned char>(0)
+            };
+            unsigned short wc = 0;
+            const int used = decode(&wc, pair);
+            if(used <= 0 || p + used > end) {
+                if(strict)
+                    return false;
+                out.push_back(u'\uFFFD');
+                ++p;
+                continue;
+            }
+            out.push_back(static_cast<char16_t>(wc));
+            p += used;
+        }
+        return true;
+    }
+
+    bool IsGbkFamily(const std::string &encoding) {
+        return encoding == "GBK" || encoding == "GB2312" ||
+            encoding == "GB18030" || encoding == "cp936";
+    }
+} // namespace
+
 std::string checkTextEncoding(const void *buf, size_t size,
                               std::uint8_t &bomSize) {
     auto raw = static_cast<const unsigned char *>(buf);
@@ -202,6 +253,15 @@ public:
         }
 
         // 其他文本字符
+        if(encoding == "cp932") {
+            DecodeWithTable(raw, sjis_mbtowc, false, _buffer);
+            return;
+        }
+        // GB18030 four-byte sequences are not in the table; those fall
+        // through to the platform converter.
+        if(IsGbkFamily(encoding) &&
+           DecodeWithTable(raw, gbk_mbtowc, true, _buffer))
+            return;
         try {
             std::wstring wide = boost::locale::conv::to_utf<wchar_t>(
                 reinterpret_cast<const char *>(raw.data()),
@@ -209,6 +269,14 @@ public:
                 encoding);
             _buffer = boost::locale::conv::utf_to_utf<char16_t>(wide);
         } catch(const std::exception &e) {
+            // Either the platform converter does not know this charset or
+            // the detection was wrong. Shift-JIS is the engine's native
+            // narrow encoding, so try it before giving up.
+            if(DecodeWithTable(raw, sjis_mbtowc, true, _buffer)) {
+                G_CoreLog.warn("{}: read as Shift-JIS ({} unavailable: {})",
+                               name.AsStdString(), encoding, e.what());
+                return;
+            }
             G_CoreLog.error(e.what());
             TVPThrowExceptionMessage(TJSNarrowToWideConversionError);
         }
