@@ -1,0 +1,16 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -233,7 +233,12 @@
+ set(sources_inc ${sources})
+ list(FILTER sources_inc EXCLUDE REGEX "^src/")
+ source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/src" PREFIX "sources" FILES ${sources_src})
+-source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include/boost/locale" PREFIX "headers" FILES ${sources_inc})
++# vcpkg overlay patch: CMake 4.5 rejects source_group(TREE) when a listed file
++# lies outside the tree (include/boost/locale.hpp is one level above). These
++# groups only organise files in IDE projects, so keep the files that fit.
++set(sources_inc_tree ${sources_inc})
++list(FILTER sources_inc_tree INCLUDE REGEX "^include/boost/locale/")
++source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}/include/boost/locale" PREFIX "headers" FILES ${sources_inc_tree})
+ source_group("headers" FILES "include/boost/locale.hpp")
+ 
+ message(STATUS "Boost.Locale: "
