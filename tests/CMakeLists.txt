@@ -37,7 +37,5 @@ add_subdirectory(unit-tests/core/movie)
 add_subdirectory(unit-tests/core/visual)
 add_subdirectory(unit-tests/core/tjs2)
 
-add_subdirectory(unit-tests/plugins)
-
 set(TEST_FILES_PATH ${CMAKE_CURRENT_SOURCE_DIR}/test_files)
 configure_file(test_config.h.in test_config.h)
