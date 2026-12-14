@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GlobalPreference>
+    <Item key="fps_limit" value="30"/>
+    <Item key="renderer" value="opengl"/>
+</GlobalPreference>
