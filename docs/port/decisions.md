@@ -211,8 +211,11 @@ inventing them.
   `cpp/plugins/motionplayer/docs/` can no longer be run from this repository;
   those upstream pages, kept unchanged, still describe the samples. There is
   no continuous integration; upstream's build guide
-  (`docs/guides/building.md`), `docs/subsystems/android-input.md` and the
-  badges of the upstream README still refer to the removed workflows.
+  (`docs/guides/building.md`) and `docs/subsystems/android-input.md` still
+  refer to upstream's workflows. Upstream's two READMEs, English and Chinese,
+  are not kept in this fork because of their build status badges: the README
+  links to upstream instead, and two upstream pages (`AGENTS.md`,
+  `docs/README.md`) now point to a Chinese README that is no longer there.
   Upstream third-party binaries (Java SDK archives under
   `platforms/android/libcocos2dx/java/libs/`, a font in `assets/`) are kept
   as upstream ships them.
