@@ -42,12 +42,16 @@ archives: put the fixed file in an archive whose name sorts last.
 
 The fix needed on a touch screen:
 
-- **Symptom**: the gallery crashed each time a page was turned, so pictures
-  looked missing.
+- **Symptom**: some pictures seemed to be missing. The first page of the
+  gallery opened, but the first page turn stopped the script with an
+  exception, and the error box stayed in front of the gallery.
 - **Cause**: in `gallerymenulayer.tjs`, the variable `_curimage` starts as
-  `void`. On a PC the mouse or the initial focus sets it before the gallery
-  reads it; on a touch screen nothing does, and indexing a table with `void`
-  throws an exception.
+  `void`. From reading the script, on a PC the mouse or the keyboard focus
+  should set it before the gallery reads it; on the phone nothing had, and
+  looking up a table entry with `void` fails with "Not a function or invalid
+  method/property type". That message is only in the log: the game's own
+  error handler then fails too, and the box on the screen shows its error,
+  "Cannot convert the variable type (() to Object)".
 - **Fix**: initialise it to -1, the value the script itself uses for "no
   thumbnail selected".
 - **Delivery**: `tools/port/fha/fha_make_fix_patch.py <game folder> <out.xp3>`
@@ -59,8 +63,9 @@ The fix needed on a touch screen:
   script.
 
 Verified: the archive produced by the tool is byte-for-byte identical to the
-one installed on the test phone, and both galleries ("hollow ataraxia",
-13 pages, and "Another") were checked page by page on the phone.
+one installed on the test phone. With it in place, five of the 13 pages of
+the "hollow ataraxia" gallery, first and last included, and five pages of
+"Another" were opened on the phone without a script error.
 
 ## Saves and progress
 

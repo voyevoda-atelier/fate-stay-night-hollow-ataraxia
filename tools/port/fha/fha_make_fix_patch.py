@@ -9,10 +9,12 @@ untouched.
 
 Fixes:
   gallerymenulayer.tjs — `_curimage` starts as void. On a PC the mouse or the
-    initial focus sets it before stop_loadimage() reads it; on a touch screen
-    nothing does, `imagetemps[void]` throws "Cannot convert the variable type
-    (() to Object)" and the gallery stops turning pages. It now starts at -1,
-    the value the script itself uses for "no thumbnail selected".
+    keyboard focus should set it before stop_loadimage() reads it; on a touch
+    screen nothing does, `imagetemps[void]` throws "Not a function or invalid
+    method/property type" and the gallery stops at the first page turn (the
+    box on the screen shows a second error, from the game's error handler).
+    It now starts at -1, the value the script itself uses for "no thumbnail
+    selected".
 
 Every archive of this pack is read through the "cxdec" filter of
 xp3filter.tjs, so the file is encrypted the same way (the transform is a

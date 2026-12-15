@@ -33,6 +33,9 @@ for them: it expects the files of the original PC editions
 (Fate/stay night [Réalta Nua] and Fate/hollow ataraxia) that you own, and has
 not been tried with the REMASTERED editions.
 
+The games on VNDB: [Fate/stay night](https://vndb.org/v11),
+[Fate/hollow ataraxia](https://vndb.org/v50).
+
 Under the hood it is a fork of [krkr2](https://github.com/2468785842/krkr2),
 the cross-platform Kirikiri (KiriKiri 2 / Kirikiri Z) engine by 2468785842 and
 contributors; the engine work is documented in
