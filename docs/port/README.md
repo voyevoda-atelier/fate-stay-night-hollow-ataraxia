@@ -66,9 +66,7 @@ and partly on emulators, see below). iOS has not been attempted.
 
 The port was done in November 2026 as a personal hobby project. Its author
 chose what to port, provided the games, took the decisions recorded in
-[decisions](decisions.md) and checked the results on the phone; an AI
-assistant did much of the investigation and wrote most of the engine
-changes, the tools and the documentation, under the author's direction. The
+[decisions](decisions.md) and checked the results on the phone. The
 first changes were tried on an Android 14 emulator (12 and 13 November
 2026), the next twelve directly on the phone. An emulator set up like the
 phone (2448×1848, 420 dpi, Android 17) was created only at the end of 13

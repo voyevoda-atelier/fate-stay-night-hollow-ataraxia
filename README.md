@@ -274,9 +274,7 @@ project provides no APK and no game file, and will not send any on request.
 - This is a personal hobby project. Its author chose what to port, provided
   the games, took the decisions recorded in
   [`docs/port/decisions.md`](docs/port/decisions.md) and checked the results
-  on the phone; an AI assistant did much of the investigation and wrote most
-  of the engine changes, the tools and the documentation, under the author's
-  direction.
+  on the phone. [About the author](https://voyevoda-atelier.github.io/blog/behind-the-atelier/).
 
 ## Upstream documentation
 
