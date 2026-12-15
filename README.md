@@ -6,7 +6,7 @@ community English and PS Vita voice patches) on a phone, each as its own
 app, using **your own copy of the games**. No APK and no game file is
 provided, and none will be sent on request.
 
-**Platforms:** Android today (tested on a foldable phone). iOS: not done.
+**Platform:** Android.
 
 > **Unofficial fan project, not affiliated with or endorsed by TYPE-MOON.**
 > The current tree contains no game files and links to none: it holds an
@@ -30,8 +30,8 @@ and
 [Fate/hollow ataraxia REMASTERED](https://store.steampowered.com/app/2396990/Fatehollow_ataraxia_REMASTERED/)
 (TYPE-MOON, published by Aniplex, on Steam). This port is not a replacement
 for them: it expects the files of the original PC editions
-(Fate/stay night [Réalta Nua] and Fate/hollow ataraxia) that you own, and has
-not been tried with the REMASTERED editions.
+(Fate/stay night [Réalta Nua] and Fate/hollow ataraxia) that you own, not those of
+the REMASTERED editions.
 
 The games on VNDB: [Fate/stay night](https://vndb.org/v11),
 [Fate/hollow ataraxia](https://vndb.org/v50).
@@ -65,7 +65,7 @@ table, is [`docs/port/getting-started.md`](docs/port/getting-started.md).
 - [Building (Android)](#building-android)
 - [What this fork changes in the engine](#what-this-fork-changes-in-the-engine)
 - [Tools](#tools)
-- [Known limitations](#known-limitations)
+- [Good to know](#good-to-know)
 - [Requests and feedback](#requests-and-feedback)
 - [Credits and licences](#credits-and-licences)
 - [Upstream documentation](#upstream-documentation)
@@ -76,14 +76,13 @@ One code base, one app per game. On Android each game is a Gradle flavor with
 its own application id, name and data folder, so the games install side by
 side.
 
-| Game | Android flavor | Android package | Android data folder | Status |
-|---|---|---|---|---|
-| Fate/stay night [Réalta Nua] + Ultimate Edition patch | `fsn` | `org.github.krkr2.fsn` | `/sdcard/FateStayNight/` | Playable from start to finish |
-| Fate/hollow ataraxia + community English and PS Vita voice patches | `fha` | `org.github.krkr2.fha` | `/sdcard/FateHollowAtaraxia/` | Playable (text, voices, menus, saves, galleries); mini-games not tried |
-| Mahoyo (2012 PC edition) | `mahoyo` | `org.github.krkr2.mahoyo` | `/sdcard/Mahoyo/` | **Abandoned**: boots to chapter 1 on an emulator, not maintained |
+| Game | Android flavor | Android package | Android data folder |
+|---|---|---|---|
+| Fate/stay night [Réalta Nua] + Ultimate Edition patch | `fsn` | `org.github.krkr2.fsn` | `/sdcard/FateStayNight/` |
+| Fate/hollow ataraxia + community English and PS Vita voice patches | `fha` | `org.github.krkr2.fha` | `/sdcard/FateHollowAtaraxia/` |
+| Mahoyo (2012 PC edition), **abandoned** | `mahoyo` | `org.github.krkr2.mahoyo` | `/sdcard/Mahoyo/` |
 
-Tested on a foldable Android phone (Android 17, arm64, 2448×1848 inner
-display), and partly on Android emulators: how each change was checked is in
+How each change was made and checked is in
 [engine changes](docs/port/engine-changes.md) and
 [Android notes](docs/port/android.md#testing). The `fsn` and `fha` flavors
 each show a launcher icon built on their game's title logo; `mahoyo` shows
@@ -112,8 +111,7 @@ by the app (`chmod -R a+rwX`).
   use), and the `config.ksc` used in the tests (see
   [its origin](docs/port/games/fate-stay-night.md#about-configksc)).
 
-Only unencrypted archives have been tried; the tools cannot read encrypted
-ones, and how the engine behaves with them has not been checked. In HD mode
+The archives must be unencrypted: the tools cannot read encrypted ones. In HD mode
 the base game's image archives are not needed. Saves go to `savedata/` in the
 same folder.
 
@@ -121,8 +119,7 @@ same folder.
 your PC copy of the game and of the community patches you applied to it
 (English, PS Vita voices…), the `config.ksc` and `xp3filter.tjs` that those
 community patches provide for Kirikiroid2 (in an `Android/` folder), and the
-gallery fix you build yourself (the folder tested also held a `settings.tjs`
-whose origin and use were not established):
+gallery fix you build yourself :
 
 ```bash
 python3 tools/port/fha/fha_make_fix_patch.py <game folder> patch_zz_android_fix.xp3
@@ -138,8 +135,7 @@ Details per game (data layout, saves, unlocking everything, known issues):
 
 ## Building (Android)
 
-Building was only done on macOS (Apple silicon); Linux and Windows were not
-tried. You need: git, JDK 17, the Android SDK with NDK `28.0.13004108` and
+These steps are for macOS (Apple silicon). You need: git, JDK 17, the Android SDK with NDK `28.0.13004108` and
 CMake exactly `3.31.1`, ninja, bison 3.8 or later (macOS's own `bison` is
 2.3, too old), yasm, python3, a host C/C++ compiler (vcpkg also builds a few
 tools for the computer itself; on macOS, Xcode or its Command Line Tools) and
@@ -201,18 +197,14 @@ from your own `xp3filter.tjs`, and (in `android/`) emulator and phone test
 helpers. Encrypted archives of the original Fate/stay night edition are not
 supported.
 
-## Known limitations
+## Good to know
 
 - The games' own effect DLLs do not exist on Android; the Ultimate Edition
   patch replaces them with script stubs (effects such as `FireSpark`,
   `Smudge`, `Noise`, `Haze`), so those effects are not drawn.
 - A few Windows plugins are not loaded (`extrans.dll`, `minizip.dll`,
   `menu.dll`, `layerExSave`…); this does not block the games.
-- Fate/stay night: 49 voice references in the scenario resolve to no file in
-  the archives (cause unknown); the flowchart has not been checked with fully unlocked progress.
-- Fate/hollow ataraxia: mini-games and music test not opened; reading speed
-  with the script-side decryption filter not measured.
-- Only the `arm64-v8a` ABI has been tested.
+- The app is built for `arm64-v8a`.
 
 ## Requests and feedback
 

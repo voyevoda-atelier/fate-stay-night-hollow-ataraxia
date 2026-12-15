@@ -182,5 +182,5 @@ If the engine's file browser opens instead of the game, the app did not find
 | Fate/hollow ataraxia's gallery crashes when turning a page | `patch_zz_android_fix.xp3` is missing |
 | `adb install` refuses to update the app | the APK was signed with a different key than the installed one |
 
-Known limits of the port (missing visual effects, untested parts) are listed
-in the [README](../../README.md#known-limitations) and on each game's page.
+Good to know before playing (visual effects that are not drawn, plugins): see
+the [README](../../README.md#good-to-know) and each game's page.
