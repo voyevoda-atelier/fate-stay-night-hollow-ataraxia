@@ -92,14 +92,16 @@ inventing them.
   Dojo stamp crashes the endings list (the tool sets 40), and its gallery
   layout cache must be dropped.
 
-## 30 frames per second by default, software renderer
+## 60 frames per second by default, software renderer
 
-- **Context**: the phone got warm while the game sat idle.
-- **Options**: a lower frame-rate limit; the engine's `opengl` renderer.
-- **Choice**: 30 fps by default; keep the default renderer.
-- **Why**: 30 fps is plenty for a visual novel and halved the idle load. The
-  `opengl` renderer gave no gain at the title screen and drew black boxes
-  behind the title menu text.
+- **Context**: the phone got warm while the game sat idle, so the first
+  versions ran at 30 frames per second. That limit later proved uneven to
+  the eye, because it does not follow the display.
+- **Options**: 30 or 60 frames per second; the engine's `opengl` renderer.
+- **Choice**: 60 fps by default; keep the default renderer.
+- **Why**: smooth motion matters more than the idle load 30 fps saved (17 %
+  of a core instead of 37 %). The `opengl` renderer gave no gain at the
+  title screen and drew black boxes behind the title menu text.
 - **Consequences**: the 120 Hz display is asked for 60 Hz. Players can still
   change `fps_limit` and `renderer` with a `Kirikiroid2Preference.xml`.
 

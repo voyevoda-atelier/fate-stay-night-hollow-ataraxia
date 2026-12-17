@@ -173,8 +173,8 @@ add the tools, this README, the documentation and the launcher icons.
 - **`vomMFEVR` video**: asynchronous statuses as with Media Foundation and a
   `VideoOverlay.window` property (the game waited forever on a blank screen
   at the end of the prologue); no more green band under videos.
-- **Heat and speed**: 30 fps by default, optimised native code in the debug
-  variant, 60 Hz display refresh requested.
+- **Speed**: 60 fps by default, optimised native code in the debug variant,
+  60 Hz display refresh requested.
 - **Touch, keyboard and menus**: no "ghost" hover or tooltip left after a
   touch, engine menu readable in landscape, physical keyboard keys forwarded.
 - **Fonts**: names with spaces found again, right face index in `.ttc`

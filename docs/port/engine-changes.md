@@ -18,7 +18,7 @@ for any Kirikiri game on Android.
 1. [Run the Ultimate Edition patch at all](#run-the-ultimate-edition-patch-at-all)
 2. [A dedicated app that starts the game directly](#a-dedicated-app-that-starts-the-game-directly)
 3. [vomMFEVR video playback](#vommfevr-video-playback)
-4. [30 frames per second by default](#30-frames-per-second-by-default)
+4. [Frame rate: 30, then 60 by default](#frame-rate-30-then-60-by-default)
 5. [Optimised native code in the debug variant](#optimised-native-code-in-the-debug-variant)
 6. [No green band under videos](#no-green-band-under-videos)
 7. [No hover left behind after a touch](#no-hover-left-behind-after-a-touch)
@@ -100,9 +100,9 @@ Commit `5bd368e`.
 - **Checked**: on the phone the opening movie plays to the end and the game
   returns to the title screen.
 
-## 30 frames per second by default
+## Frame rate: 30, then 60 by default
 
-Commit `2482af5`.
+Commits `2482af5` (30), `5ca6904` (back to 60).
 
 - **Symptom**: the phone got warm while the game sat idle.
 - **Cause**: the software renderer redraws continuously; at the default
@@ -113,6 +113,13 @@ Commit `2482af5`.
   `cpp/core/environ/cocos2d/AppDelegate.cpp`, `cpp/core/environ/cocos2d/MainScene.cpp`.
 - **Checked**: on the phone, idle load in game went from about 37 % to about
   17 % of a core and surfaceflinger from 12 % to 4 %.
+- **Back to 60**: while playing another game on this engine, the limit of 30
+  turned out to look uneven. Below 60, cocos2d-x keeps the pace with
+  `Thread.sleep` (`Cocos2dxRenderer.java`), which does not follow the
+  display: 28.6 to 29.5 pictures per second measured on an emulator, each
+  shown for two refreshes, sometimes three or one. At 60 the sleep is
+  skipped and the display sets the pace, at the cost of the higher load
+  above.
 
 ## Optimised native code in the debug variant
 
@@ -203,8 +210,9 @@ Commit `aebbcab`.
 
 - **Symptom**: none observed on its own; a preventive change made in the
   series that lowered heat and load.
-- **Cause**: the engine draws 30 frames per second; a 120 Hz panel would
-  refresh four times per frame.
+- **Cause**: the engine then drew 30 frames per second; a 120 Hz panel would
+  refresh four times per frame. At 60 frames per second this setting also
+  gives one refresh per picture.
 - **Fix**: the game window asks for a 60 Hz refresh rate.
 - **Files**: `platforms/android/app/java/org/github/krkr2/MainActivity.kt`.
 - **Checked**: on the phone, with the other changes of the same series; no

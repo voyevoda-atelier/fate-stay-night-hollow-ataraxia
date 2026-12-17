@@ -166,8 +166,8 @@ If the engine's file browser opens instead of the game, the app did not find
 
 - **Engine settings** (frame rate, renderer) without rebuilding: put a
   `Kirikiroid2Preference.xml` next to `data.xp3`; examples in
-  `tools/port/common/settings/`. The default is 30 frames per second, chosen
-  to keep the phone cool.
+  `tools/port/common/settings/`. The default is 60 frames per second; the
+  30 frames per second example keeps the phone cooler, with less even motion.
 - **Fully unlocked progress** (galleries, endings, music) built from your own
   save and scripts: see the per-game pages and the
   [tools README](../../tools/port/README.md).
