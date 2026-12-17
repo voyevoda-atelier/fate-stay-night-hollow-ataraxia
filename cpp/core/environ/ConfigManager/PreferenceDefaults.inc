@@ -1,9 +1,11 @@
 // Shared by runtime initialization and optional management UI metadata.
 TVP_BOOL_DEFAULT(outputlog, true)
 TVP_BOOL_DEFAULT(showfps, false)
-// 30 fps is plenty for a visual novel and roughly halves the idle CPU load of
-// the software renderer (measured on the test phone: 37% -> 17% of a core).
-TVP_STRING_DEFAULT(fps_limit, "30")
+// At 60 the limiter is bypassed and the display sets the pace. Lower limits
+// sleep without following the display (28.8 to 29.5 uneven fps when asked for
+// 30); they save power: 17% of a core instead of 37% for an idle game on a
+// Galaxy Z Fold.
+TVP_STRING_DEFAULT(fps_limit, "60")
 TVP_STRING_DEFAULT(renderer, "software")
 TVP_STRING_DEFAULT(default_font, "")
 TVP_BOOL_DEFAULT(force_default_font, false)

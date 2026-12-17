@@ -731,7 +731,7 @@ void TVPMainScene::doStartup(float dt, std::string path) {
         _fpsLabel->enableOutline(Color4B::BLACK, 1);
         GameNode->addChild(_fpsLabel, GAME_MENU_ORDER);
     }
-    int fps = pGlobalCfgMgr->GetValue<int>("fps_limit", 30);
+    int fps = pGlobalCfgMgr->GetValue<int>("fps_limit", 60);
     cocos2d::Director::getInstance()->setAnimationInterval(1.0f / fps);
 #ifdef KRKR2_ENABLE_UI_TEST_DRIVER
     TVPStartUIContractDriver(this);
